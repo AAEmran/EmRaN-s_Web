@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silence_Emran</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7, #dda0dd);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      25% {
+        background-position: 100% 50%;
+      }
+      50% {
+        background-position: 100% 100%;
+      }
+      75% {
+        background-position: 0% 100%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .pdf-wrapper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #fff;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-pdf {
+      display: none;
+    }
+
+    /* Hide default PDF filename display on mobile */
+    @media (max-width: 768px) {
+      .pdf-frame {
+        display: none;
+      }
+      
+      .mobile-pdf {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+      }
+      
+      .mobile-pdf iframe,
+      .mobile-pdf object,
+      .mobile-pdf embed {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        scroll-behavior: smooth !important;
+        transition: all 0.2s ease !important;
+      }
+      
+      /* Hide any default mobile PDF UI elements */
+      .mobile-pdf iframe::before,
+      .mobile-pdf iframe::after {
+        display: none !important;
+      }
+      
+      /* Force hide PDF name display */
+      .mobile-pdf * {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      
+      html {
+        -webkit-text-size-adjust: none;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+    }
+
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      display: none;
+    }
+
+    /* Force hide all PDF default UI on any browser */
+    embed[type="application/pdf"],
+    object[type="application/pdf"],
+    iframe[src$=".pdf"] {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="pdf-wrapper">
+      <embed 
+        class="pdf-frame" 
+        id="pdf-embed"
+        src="Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-fit" 
+        type="application/pdf"
+      >
+      
+      <div class="mobile-pdf">
+        <iframe 
+          src="Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=0"
+          id="mobile-iframe"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mobile PDF handling with aggressive UI hiding
+    function isMobile() {
+      return window.innerWidth <= 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+
+    function hideMobilePDFUI() {
+      // Hide any PDF UI elements that might appear
+      const styles = document.createElement('style');
+      styles.textContent = `
+        /* Aggressive hiding of mobile PDF UI */
+        *[class*="pdf"], *[id*="pdf"], *[src*=".pdf"] {
+          border: none !important;
+          outline: none !important;
+        }
+        
+        /* Hide browser's default PDF viewer UI */
+        embed::before, embed::after,
+        object::before, object::after,
+        iframe::before, iframe::after {
+          display: none !important;
+          content: none !important;
+        }
+        
+        /* Force remove any PDF filename display */
+        *:contains("Silence_emran.pdf"),
+        *[data-filename],
+        *[title*=".pdf"] {
+          display: none !important;
+          visibility: hidden !important;
+        }
+      `;
+      document.head.appendChild(styles);
+    }
+
+    function forceDirectPDFLoad() {
+      if (isMobile()) {
+        // Use replace to avoid back button issues
+        window.location.replace("Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH&zoom=page-width");
+      }
+    }
+
+    function setupMobilePDF() {
+      if (isMobile()) {
+        // Immediate redirect to PDF for mobile
+        forceDirectPDFLoad();
+      }
+    }
+
+    // Initialize everything
+    document.addEventListener('DOMContentLoaded', function() {
+      hideMobilePDFUI();
+      
+      if (isMobile()) {
+        // Force immediate redirect for mobile
+        window.location.replace("Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH&zoom=page-width");
+      } else {
+        setupMobilePDF();
+      }
+    });
+
+    // Also trigger on any interaction for mobile
+    document.addEventListener('touchstart', function() {
+      if (isMobile()) {
+        window.location.replace("Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH&zoom=page-width");
+      }
+    });
+
+    // Prevent the HTML page from fully loading on mobile
+    if (isMobile()) {
+      document.head.innerHTML = '<meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH&zoom=page-width">';
+    }
+
+    // Auto-redirect for mobile on page load - immediate redirect
+    if (isMobile()) {
+      // Immediate redirect without any delay
+      window.location.replace("Silence_emran.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH&zoom=page-width");
+    }
+
+    window.addEventListener('resize', function() {
+      if (isMobile()) {
+        forceDirectPDFLoad();
+      }
+    });
+
+    // Prevent right-click and text selection on mobile
+    if (isMobile()) {
+      document.addEventListener('contextmenu', e => e.preventDefault());
+      document.addEventListener('selectstart', e => e.preventDefault());
+    }
+  </script>
+</body>
+</html>
